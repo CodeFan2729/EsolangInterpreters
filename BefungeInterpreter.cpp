@@ -13,7 +13,9 @@ public:
 		stringstream parcalayici(kod);
 		string ayrilmisparca;
 		while (getline(parcalayici,ayrilmisparca,'\n')) kodlar.push_back(ayrilmisparca);
-		kodlar.back().resize(80,' ');
+		for (int sayar = 0; sayar < kodlar.size(); sayar++) {
+			kodlar[sayar].resize(80,' ');
+		}
 		string a = "";
 		for (int j = 0; j < 80; j++) a += ' ';
 		kodlar.resize(25,a);
@@ -54,18 +56,16 @@ public:
 				}
 				case '.':
 					if (!sm) {
-						if (!stack.empty()) {
-							cout << stack.back() << " ";
-							stack.pop_back();
-						}
+						if (stack.empty()) stack.push_back(0);
+						cout << stack.back() << " ";
+						stack.pop_back();
 					}
 					break;
 				case ',':
 					if (!sm) {
-						if (!stack.empty()) {
-							cout << char(stack.back());
-							stack.pop_back();
-						}
+						if (stack.empty()) stack.push_back(0);
+						cout << char(stack.back());
+						stack.pop_back();
 					}
 					break;
 				case '+':
@@ -228,7 +228,6 @@ public:
 	}
 private:
 	vector<int> stack;
-	int gridmatris[25][80];
 	int x = 0, y = 0;
 	bool sm = false;
 	vector<string> kodlar;
