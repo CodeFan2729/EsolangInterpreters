@@ -181,8 +181,8 @@ int main() {
 				string etiket = s.substr(s.find("DO (")+3);
 				etiket = etiket.substr(0,etiket.find(')')+1);
 				if (s.substr(s.find(')')+2) == "NEXT") {
-					if (count(etiketadiyigini.begin(),etiketadiyigini.end(),etiket) == 1) { pc = etiketler[etiket]; pc -= 1; }
 					cagriyigini.push_back(pc);
+					if (count(etiketadiyigini.begin(),etiketadiyigini.end(),etiket) == 1) { pc = etiketler[etiket]; pc -= 1; }
 				}
 			} if (s.find("DO STASH .") != string::npos) {
 				string degisken = s.substr(s.find('.'));
