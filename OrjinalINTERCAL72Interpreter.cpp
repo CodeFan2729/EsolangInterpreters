@@ -21,10 +21,29 @@ bool sayilardanOlusuyorMu(string s) {
 		} else val = false;
 	} return val;
 }
+int BinToInt(string bin) {
+	int buffer = 0;
+	int liste[bin.size()];
+	liste[0] = 1;
+	for (int i = 1; i < bin.size(); i++) {
+		liste[i] = liste[i-1] * 2;
+	}
+	string ters = "";
+	
+	for (int i = bin.size()-1; i >= 0; i--) {
+		ters += bin[i];
+	}
+	
+	int pc = 0;
+	while (pc < ters.size()) {
+		buffer += liste[pc]*(ters[pc]-'0');
+		pc++;
+	} return buffer;
+}
 int main() {
 	vector<int> cagriyigini;
 	map<string,int> ornek;
-	cout << "Enter a .ick file to run it on The Original INTERCAL (1972) Interpreter: (note: This is not fully INTERCAL Interpreter)" << endl;
+	cout << "Enter a .ick file to run it on The Original INTERCAL (1972) Interpreter: (note: I have done most of it but this is not fully INTERCAL Interpreter)" << endl;
 	string f;
 	getline(cin,f);
 	ifstream oku(f);
@@ -42,6 +61,10 @@ int main() {
 	map<string,string> unutulanlar;
 	map<string,vector<int>> stryedekler;
 	map<string,int> intyedekler;
+	map<string,uint32_t> otuzikibitdegiskenler;
+	map<string,vector<uint32_t>> otuzikibitstringler;
+	map<string,uint32_t> otuzikibityedekler;
+	map<string,vector<uint32_t>> otuzikibitstryedekler;
 	stringstream fr;
 	fr << oku.rdbuf();
 	string kod = fr.str();
@@ -134,7 +157,7 @@ int main() {
 					for (int jj = 0; jj < bolu2; jj++) cout << 'V';
 					for (int jj = 0; jj < mod; jj++) cout << 'I';
 					cout << endl;
-				}
+				} cout << endl;
 			} if (s.find("DO WRITE IN .") != string::npos) {
 				string degisken = s.substr(s.find('.'));
 				if (unutulanlar.count(degisken) == 0) {
@@ -210,6 +233,116 @@ int main() {
 				for (int j = 0; j < deger; j++) {
 					if (!cagriyigini.empty()) cagriyigini.pop_back();
 				}
+			} if (s.find("DO :") != string::npos) {
+				string degisken = s.substr(s.find(':'));
+				degisken = degisken.substr(0,degisken.find(' '));
+				if (s.find("<- #") != string::npos) {
+					if (unutulanlar.count(degisken) == 0) {
+						if (sayilardanOlusuyorMu(degisken.substr(1))) {
+							string icerik = s.substr(s.find("<- #")+4);
+							uint32_t veri = stoul(icerik);
+							otuzikibitdegiskenler[degisken] = veri;
+						}
+					}
+				} else if (s.find("<- '") != string::npos) {
+					string degiskenler = s.substr(s.find('\'')+1);
+					degiskenler = degiskenler.substr(0,degiskenler.find('\''));
+					if (degiskenler.find('$') != string::npos) {
+						string deg1 = degiskenler.substr(0,degiskenler.find(' '));
+						string deg2 = degiskenler.substr(degiskenler.find('$')+2);
+						bitset<16> bitset1(intdegiskenler[deg1]);
+						bitset<16> bitset2(intdegiskenler[deg2]);
+						string bit1 = bitset1.to_string(), bit2 = bitset2.to_string();
+						string buffer = "";
+						for (int j = 0; j < 32; j++) buffer += '0';
+						int u = 0;
+						while (u < 32) {
+							if (u % 2 == 0) {
+								buffer[u] = bit1[u / 2];
+							} else if (u % 2 == 1) {
+								buffer[u] = bit2[u / 2];
+							} u++;
+						}
+						bitset<32> binary(buffer);
+						otuzikibitdegiskenler[degisken] = binary.to_ulong();
+					} else if (degiskenler.find('~') != string::npos) {
+						string deg1 = degiskenler.substr(0,degiskenler.find(' '));
+						string deg2 = degiskenler.substr(degiskenler.find('~')+2);
+						bitset<16> bitset1(intdegiskenler[deg1]);
+						bitset<16> bitset2(intdegiskenler[deg2]);
+						string sol = bitset1.to_string(), sag = bitset2.to_string();
+						string buffer = "";
+						for (int j = 0; j < 16; j++) {
+							if (sag[j] == '1') {
+								buffer += sol[j];
+							}
+						} int sayi = BinToInt(buffer);
+						otuzikibitdegiskenler[degisken] = sayi;
+					}
+				}
+			} if (s.find("DO READ OUT :") != string::npos) {
+				string degisken = s.substr(s.find(':'));
+				uint32_t deger = otuzikibitdegiskenler[degisken];
+				uint32_t bolu = deger / 10;
+				uint32_t mod = (deger % 10) % 5;
+				uint32_t bolu2 = (deger % 10) / 5;
+				for (int jj = 0; jj < bolu; jj++) cout << 'X';
+				for (int jj = 0; jj < bolu2; jj++) cout << 'V';
+				for (int jj = 0; jj < mod; jj++) cout << 'I';
+				cout << endl;
+			} if (s.find("DO ;") != string::npos) {
+				string degisken = s.substr(s.find(';'));
+				degisken = degisken.substr(0,degisken.find(' '));
+				if (unutulanlar.count(degisken) == 0) {
+					if (s.find(" SUB #") != string::npos) {
+						string subboyut = s.substr(s.find('#')+1);
+						subboyut = subboyut.substr(0,subboyut.find(' '));
+						int subint = stoi(subboyut)-1;
+						string val = s.substr(s.find("<- #")+4);
+						uint32_t intval = stoi(val);
+						otuzikibitstringler[degisken][subint] = intval;
+					} else {
+						string boyut = s.substr(s.find("<- #")+4);
+						unsigned long stoiboyut = stoul(boyut);
+						for (int j = 0; j < stoiboyut; j++) otuzikibitstringler[degisken].push_back(0);
+					}
+				}
+			} if (s.find("DO READ OUT ;") != string::npos) {
+				string degisken = s.substr(s.find(';'));
+				for (int j = 0; j < otuzikibitstringler[degisken].size(); j++) {
+					uint32_t deger = otuzikibitstringler[degisken][j];
+					uint32_t bolu = deger / 10;
+					uint32_t mod = (deger % 10) % 5;
+					uint32_t bolu2 = (deger % 10) / 5;
+					for (int jj = 0; jj < bolu; jj++) cout << 'X';
+					for (int jj = 0; jj < bolu2; jj++) cout << 'V';
+					for (int jj = 0; jj < mod; jj++) cout << 'I';
+					cout << endl;
+				} cout << endl;
+			} if (s.find("DO IGNORE :") != string::npos) {
+				string degisken = s.substr(s.find(':'));
+				unutulanlar[degisken] = degisken;
+			} if (s.find("DO REMEMBER :") != string::npos) {
+				string degisken = s.substr(s.find(':'));
+				unutulanlar.erase(degisken);
+			} if (s.find("DO IGNORE ;") != string::npos) {
+				string degisken = s.substr(s.find(';'));
+				unutulanlar[degisken] = degisken;
+			} if (s.find("DO REMEMBER ;") != string::npos) {
+				string degisken = s.substr(s.find(';'));
+				unutulanlar.erase(degisken);
+			} if (s.find("DO STASH :") != string::npos) {
+				string degisken = s.substr(s.find(':'));
+				otuzikibityedekler[degisken] = otuzikibitdegiskenler[degisken];
+			} if (s.find("DO RETRIEVE :") != string::npos) {
+				string degisken = s.substr(s.find(':'));
+				otuzikibitdegiskenler[degisken] = otuzikibityedekler[degisken];
+			} if (s.find("DO STASH ;") != string::npos) {
+				string degisken = s.substr(s.find(';'));
+				otuzikibitstryedekler[degisken] = otuzikibitstringler[degisken];
+			} if (s.find("DO RETRIEVE ;") != string::npos) {
+				string degisken = s.substr(s.find(';'));
+				otuzikibitstringler[degisken] = otuzikibitstryedekler[degisken];
 			}
 		}
 		pc++;
